@@ -43,38 +43,30 @@
 <div class="player-animation-overlay d-none" id="add-player-overlay">
     <div class="container">
         <div class="d-flex justify-content-center">
-
-
-            <div class="card" style="width: 50%">
+            <div class="card add-player-card">
                 <div class="card-body">
-                    <h1 class="text-white">Nouveau joueur</h1>
-                    <form action="">
-                        <div class="text-center">
-                            <img src="./assets/images/cocci.png" alt="" class="img-fluid" width="256">
-                        </div>
-                        <div class="mb-2">
-                            <select name="skins" id="character" class="form-select">
-                                <option value="0">-- Choisissez un skin --</option>
-                            </select>
-                        </div>
-                        <div class="mb-2">
-                            <input type="text" class="form-control" placeholder="Nom du joueur">
-                        </div>
-                        <div class="mb-2">
-                            <input type="text" class="form-control" placeholder="Url de l'avatar">
-                        </div>
-                        <div class="mb-2 text-end">
-                            <button class="btn btn-danger" type="button">annuler</button>
-                            <button class="btn btn-success" type="submit">En course!</button>
-                        </div>
-                    </form>
+                    <h2 class="text-white text-center mb-3" style="font-family: 'Luckiest Guy'; letter-spacing: 1px;">
+                        <i class="fas fa-user-plus me-2"></i>Nouveau joueur
+                    </h2>
+                    <div class="text-center mb-3">
+                        <img src="./assets/images/cocci.png" alt="" class="img-fluid add-player-preview" id="add-player-preview" width="180">
+                    </div>
+                    <div class="mb-3">
+                        <div class="skin-grid" id="skin-grid"></div>
+                    </div>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Nom du joueur" id="add-player-name">
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-cancel" style="font-size: 18px; padding: 8px 24px;" id="add-player-cancel">Annuler</button>
+                        <button class="btn btn-go" style="font-size: 18px; padding: 8px 24px;" id="add-player-confirm">
+                            <i class="fas fa-plus me-1"></i>Ajouter
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-
     </div>
-
-
 </div>
 
 
@@ -106,9 +98,9 @@
                             <button id="menu-btn-edit" class="btn-menu-panel" title="Modifier les scores">
                                 <i class="fas fa-pencil" ></i>
                             </button>
-<!--                            <button class="btn-menu-panel" id="menu-btn-add-user">-->
-<!--                            <i class="fas fa-user-plus" ></i>-->
-<!--                            </button>-->
+                            <button class="btn-menu-panel" id="menu-btn-add-user" title="Ajouter un joueur">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
                             <button class="btn-menu-panel" id="menu-btn-share" title="Partager les scores">
                             <i class="fas fa-share-nodes" ></i>
                             </button>
@@ -138,6 +130,9 @@
                                             <div class="badge bg-danger rounded-pill align-items-center edit-score-buttons">
                                                 <div><button class="btn btn-sm btn-menu-panel" data-action="click:addPoint"><i class="fas fa-plus-circle"></i></button></div>
                                                 <div><button class="btn btn-sm btn-menu-panel" data-action="click:removePoint"><i class="fas fa-minus-circle"></i></button></div>
+                                            </div>
+                                            <div class="edit-score-buttons">
+                                                <button class="btn btn-sm btn-remove-player" data-action="click:onRemovePlayer" title="Supprimer"><i class="fas fa-trash"></i></button>
                                             </div>
                                         </div>
                                     </div>

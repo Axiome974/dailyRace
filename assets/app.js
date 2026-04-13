@@ -67,8 +67,15 @@ const shareCancelButton = document.getElementById("share-cancel-button")
 const menuReset = document.getElementById("menu-btn-reset")
 const menuAddUser = document.getElementById("menu-btn-add-user")
 const menuShare = document.getElementById("menu-btn-share")
-const menuSettings = document.getElementById("menu-btn-settings")
 const menuEdit = document.getElementById("menu-btn-edit")
+
+// ----- Add Player Overlay -----
+const addPlayerOverlay = document.getElementById("add-player-overlay")
+const addPlayerPreview = document.getElementById("add-player-preview")
+const addPlayerName = document.getElementById("add-player-name")
+const addPlayerCancel = document.getElementById("add-player-cancel")
+const addPlayerConfirm = document.getElementById("add-player-confirm")
+const skinGrid = document.getElementById("skin-grid")
 
 
 const sound = new Audio('./assets/sounds/drum-roll.mp3')
@@ -81,6 +88,8 @@ const game = {
     pickedPlayer: null,
 
 
+    selectedSkin: null,
+
     init() {
         this.loadFromLocalStorage()
         this.initPlayerScores()
@@ -89,6 +98,7 @@ const game = {
         this.initActionTriggers()
         this.saveInLocalStorage()
         this.initShareZone()
+        this.initSkinGrid()
     },
 
     initShareZone(){
@@ -121,6 +131,9 @@ const game = {
         exportButton.addEventListener("click", this.exportData.bind(this) )
         shareCancelButton.addEventListener('click', this.toggleShareMode.bind(this) )
         menuShare.addEventListener('click', this.toggleShareMode.bind(this) )
+        menuAddUser.addEventListener('click', this.showAddPlayerOverlay.bind(this) )
+        addPlayerCancel.addEventListener('click', this.hideAddPlayerOverlay.bind(this) )
+        addPlayerConfirm.addEventListener('click', this.onConfirmAddPlayer.bind(this) )
     },
 
     importData(){
@@ -311,6 +324,80 @@ const game = {
 
     toggleEditMode() {
         playerScoreList.classList.toggle('edit-mode')
+    },
+
+    // --- Add Player ---
+    initSkinGrid() {
+        skinGrid.innerHTML = ''
+        characters.forEach(skin => {
+            const btn = document.createElement('button')
+            btn.type = 'button'
+            btn.className = 'skin-option'
+            btn.dataset.skin = skin
+            btn.style.backgroundImage = `url("./assets/images/${skin}.png")`
+            btn.addEventListener('click', () => this.selectSkin(skin))
+            skinGrid.appendChild(btn)
+        })
+    },
+
+    selectSkin(skin) {
+        this.selectedSkin = skin
+        addPlayerPreview.src = `./assets/images/${skin}.png`
+        skinGrid.querySelectorAll('.skin-option').forEach(btn => {
+            btn.classList.toggle('selected', btn.dataset.skin === skin)
+        })
+    },
+
+    showAddPlayerOverlay() {
+        this.selectedSkin = null
+        addPlayerName.value = ''
+        addPlayerPreview.src = './assets/images/cocci.png'
+        skinGrid.querySelectorAll('.skin-option').forEach(btn => btn.classList.remove('selected'))
+        addPlayerOverlay.classList.remove('d-none')
+        addPlayerName.focus()
+    },
+
+    hideAddPlayerOverlay() {
+        addPlayerOverlay.classList.add('d-none')
+    },
+
+    onConfirmAddPlayer() {
+        const name = addPlayerName.value.trim()
+        if (!name) {
+            addPlayerName.classList.add('is-invalid')
+            setTimeout(() => addPlayerName.classList.remove('is-invalid'), 1500)
+            return
+        }
+        if (this.config.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            alert('Ce joueur existe déjà !')
+            return
+        }
+        const skin = this.selectedSkin || characters[Math.floor(Math.random() * characters.length)]
+        const newPlayer = player(name, skin, 0)
+        this.config.players.push(newPlayer)
+        this.addPlayerScore(newPlayer)
+        this.addPlayerCard(newPlayer, this.config.players.length - 1)
+        this.initActionTriggers()
+        this.saveInLocalStorage()
+        this.hideAddPlayerOverlay()
+    },
+
+    // --- Remove Player ---
+    onRemovePlayer(event) {
+        const listItem = event.currentTarget.closest('.list-group-item')
+        const playerName = listItem.id.replace('player_score_', '')
+        const playerData = this.config.players.find(p => p.name.toLowerCase().replace(' ', '_') === playerName)
+        if (!playerData) return
+
+        if (!confirm(`Supprimer ${playerData.name} de la course ?`)) return
+
+        this.config.players = this.config.players.filter(p => p.name !== playerData.name)
+        listItem.remove()
+
+        const card = raceZone.querySelector('#player_card_' + playerName)
+        if (card) card.remove()
+
+        this.saveInLocalStorage()
     },
 
     onAddPoint() {
