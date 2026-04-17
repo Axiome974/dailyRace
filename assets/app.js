@@ -7,12 +7,18 @@ const player = (name, character, points) => ({
 const characters = [
     'cocci',
     'jockey',
+    'link',
+    'luigi',
+    'mario',
     'orc',
+    'pika',
+    'prince',
     'princess',
     'skull',
     'soccerman',
     'turtle',
     'wolf',
+    'zelda',
     'zen'
 ]
 
@@ -75,6 +81,7 @@ const addPlayerPreview = document.getElementById("add-player-preview")
 const addPlayerName = document.getElementById("add-player-name")
 const addPlayerCancel = document.getElementById("add-player-cancel")
 const addPlayerConfirm = document.getElementById("add-player-confirm")
+const addPlayerTitle = document.getElementById("add-player-title")
 const skinGrid = document.getElementById("skin-grid")
 
 
@@ -89,6 +96,7 @@ const game = {
 
 
     selectedSkin: null,
+    editingPlayer: null,
 
     init() {
         this.loadFromLocalStorage()
@@ -349,7 +357,10 @@ const game = {
     },
 
     showAddPlayerOverlay() {
+        this.editingPlayer = null
         this.selectedSkin = null
+        addPlayerTitle.innerHTML = '<i class="fas fa-user-plus me-2"></i>Nouveau joueur'
+        addPlayerConfirm.innerHTML = '<i class="fas fa-plus me-1"></i>Ajouter'
         addPlayerName.value = ''
         addPlayerPreview.src = './assets/images/cocci.png'
         skinGrid.querySelectorAll('.skin-option').forEach(btn => btn.classList.remove('selected'))
@@ -357,8 +368,19 @@ const game = {
         addPlayerName.focus()
     },
 
+    showEditPlayerOverlay(playerData) {
+        this.editingPlayer = playerData
+        addPlayerTitle.innerHTML = '<i class="fas fa-user-pen me-2"></i>Modifier le joueur'
+        addPlayerConfirm.innerHTML = '<i class="fas fa-check me-1"></i>Enregistrer'
+        addPlayerName.value = playerData.name
+        this.selectSkin(playerData.character)
+        addPlayerOverlay.classList.remove('d-none')
+        addPlayerName.focus()
+    },
+
     hideAddPlayerOverlay() {
         addPlayerOverlay.classList.add('d-none')
+        this.editingPlayer = null
     },
 
     onConfirmAddPlayer() {
@@ -368,18 +390,57 @@ const game = {
             setTimeout(() => addPlayerName.classList.remove('is-invalid'), 1500)
             return
         }
-        if (this.config.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        const duplicate = this.config.players.some(p =>
+            p.name.toLowerCase() === name.toLowerCase() && p !== this.editingPlayer
+        )
+        if (duplicate) {
             alert('Ce joueur existe déjà !')
             return
         }
         const skin = this.selectedSkin || characters[Math.floor(Math.random() * characters.length)]
-        const newPlayer = player(name, skin, 0)
-        this.config.players.push(newPlayer)
-        this.addPlayerScore(newPlayer)
-        this.addPlayerCard(newPlayer, this.config.players.length - 1)
-        this.initActionTriggers()
+
+        if (this.editingPlayer) {
+            const oldName = this.editingPlayer.name
+            this.editingPlayer.name = name
+            this.editingPlayer.character = skin
+            this.updatePlayerElements(oldName, this.editingPlayer)
+        } else {
+            const newPlayer = player(name, skin, 0)
+            this.config.players.push(newPlayer)
+            this.addPlayerScore(newPlayer)
+            this.addPlayerCard(newPlayer, this.config.players.length - 1)
+            this.initActionTriggers()
+        }
         this.saveInLocalStorage()
         this.hideAddPlayerOverlay()
+    },
+
+    updatePlayerElements(oldName, playerData) {
+        const oldId = oldName.toLowerCase().replace(' ', '_')
+        const newId = playerData.name.toLowerCase().replace(' ', '_')
+        const imageUrl = `url("./assets/images/${playerData.character}.png")`
+
+        const scoreEl = document.getElementById('player_score_' + oldId)
+        if (scoreEl) {
+            scoreEl.id = 'player_score_' + newId
+            scoreEl.querySelector('.player-name').textContent = playerData.name
+            scoreEl.querySelector('.avatar').style.backgroundImage = imageUrl
+        }
+
+        const cardEl = document.getElementById('player_card_' + oldId)
+        if (cardEl) {
+            cardEl.id = 'player_card_' + newId
+            cardEl.querySelector('.character').style.backgroundImage = imageUrl
+            cardEl.querySelector('.player-name').textContent = playerData.name
+        }
+    },
+
+    onEditPlayer(event) {
+        const listItem = event.currentTarget.closest('.list-group-item')
+        const playerName = listItem.id.replace('player_score_', '')
+        const playerData = this.config.players.find(p => p.name.toLowerCase().replace(' ', '_') === playerName)
+        if (!playerData) return
+        this.showEditPlayerOverlay(playerData)
     },
 
     // --- Remove Player ---

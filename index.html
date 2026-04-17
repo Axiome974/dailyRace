@@ -45,7 +45,7 @@
         <div class="d-flex justify-content-center">
             <div class="card add-player-card">
                 <div class="card-body">
-                    <h2 class="text-white text-center mb-3" style="font-family: 'Luckiest Guy'; letter-spacing: 1px;">
+                    <h2 class="text-white text-center mb-3" id="add-player-title" style="font-family: 'Luckiest Guy'; letter-spacing: 1px;">
                         <i class="fas fa-user-plus me-2"></i>Nouveau joueur
                     </h2>
                     <div class="text-center mb-3">
@@ -130,6 +130,9 @@
                                             <div class="badge bg-danger rounded-pill align-items-center edit-score-buttons">
                                                 <div><button class="btn btn-sm btn-menu-panel" data-action="click:addPoint"><i class="fas fa-plus-circle"></i></button></div>
                                                 <div><button class="btn btn-sm btn-menu-panel" data-action="click:removePoint"><i class="fas fa-minus-circle"></i></button></div>
+                                            </div>
+                                            <div class="edit-score-buttons">
+                                                <button class="btn btn-sm btn-edit-player" data-action="click:onEditPlayer" title="Modifier"><i class="fas fa-pencil"></i></button>
                                             </div>
                                             <div class="edit-score-buttons">
                                                 <button class="btn btn-sm btn-remove-player" data-action="click:onRemovePlayer" title="Supprimer"><i class="fas fa-trash"></i></button>
