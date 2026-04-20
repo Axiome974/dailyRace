@@ -233,14 +233,18 @@ const game = {
 
     playRandomPickAnimation(times, players) {
 
-        const player = this.getRandomPlayer(players)
-        animationOverlay.querySelector(".player-animation-card").style.backgroundImage = `url("./assets/images/${player.character}.png")`
-        animationOverlay.querySelector(".player-animation-name").textContent = `${player.name}`
+
         if (times === 0) {
-            this.pickedPlayer = this.getRandomPlayer( this.config.players)
+            this.pickedPlayer = this.getRandomPlayer( this.config.players )
+            animationOverlay.querySelector(".player-animation-card").style.backgroundImage = `url("./assets/images/${this.pickedPlayer.character}.png")`
+            animationOverlay.querySelector(".player-animation-name").textContent = `${this.pickedPlayer.name}`
             this.showScoreResultChoice()
             return
         }
+
+        const player = this.getRandomPlayer(players)
+        animationOverlay.querySelector(".player-animation-card").style.backgroundImage = `url("./assets/images/${player.character}.png")`
+        animationOverlay.querySelector(".player-animation-name").textContent = `${player.name}`
         setTimeout(() => this.playRandomPickAnimation(times - 1, this.config.players.filter(p => p.name !== player.name)), 50)
     },
 
